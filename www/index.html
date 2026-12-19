@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123b5d"><title>Civil Engineering Pro</title>
+<style>
+:root{--navy:#123b5d;--blue:#1769aa;--bg:#f3f6fa;--card:#fff;--ink:#182432;--muted:#637386;--line:#dce4ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:linear-gradient(135deg,#123b5d,#1769aa);color:white;padding:20px 16px 18px;position:sticky;top:0;z-index:3}
+h1{font-size:21px;margin:0 0 4px}.sub{font-size:12px;opacity:.9}
+nav{display:flex;gap:8px;overflow:auto;padding:10px;background:#fff;position:sticky;top:82px;z-index:2;border-bottom:1px solid var(--line)}
+nav button{white-space:nowrap;border:0;border-radius:20px;padding:9px 13px;background:#edf3f8;color:#234;font-weight:600}
+nav button.active{background:var(--navy);color:#fff}
+main{padding:14px;max-width:760px;margin:auto}.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:13px;box-shadow:0 2px 8px #12263b0a}
+h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:12px 0 8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{margin-bottom:10px}.field.full{grid-column:1/-1}
+label{display:block;font-size:12px;color:var(--muted);margin:0 0 5px}
+input,select{width:100%;padding:11px;border:1px solid #cbd6e0;border-radius:9px;background:#fff;font:inherit;color:var(--ink)}
+button.primary{border:0;background:var(--blue);color:white;border-radius:10px;padding:12px 16px;font-weight:700;width:100%;font-size:15px}
+.result{background:#eef6fc;border-radius:10px;padding:12px;margin-top:12px;line-height:1.65}
+.result strong{color:#0d4775}.hint{font-size:12px;color:var(--muted);line-height:1.5}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px 10px 28px}
+.smallbtn{border:1px solid var(--line);background:white;border-radius:8px;padding:8px 10px}
+@media(max-width:430px){.grid{grid-template-columns:1fr 1fr}header{padding-top:17px}}
+</style>
+</head>
+<body>
+<header><h1>🏗️ Civil Engineering Pro</h1><div class="sub">Site calculations • BBS • Estimation • BOQ</div></header>
+<nav id="tabs">
+<button class="active" data-tab="bbs">BBS</button><button data-tab="concrete">Concrete</button><button data-tab="brick">Brickwork</button><button data-tab="plaster">Plaster</button><button data-tab="boq">BOQ</button><button data-tab="notes">Notes</button>
+</nav>
+<main>
+<section id="bbs" class="panel active">
+<div class="card"><h2>Bar Bending Schedule (BBS)</h2>
+<div class="grid">
+<div class="field"><label>Bar diameter (mm)</label><input id="dia" type="number" value="12" min="1" step="0.1"></div>
+<div class="field"><label>Quantity (Nos.)</label><input id="qty" type="number" value="10" min="1" step="1"></div>
+<div class="field full"><label>Length of ONE bar (mm or m)</label><input id="barlen" inputmode="decimal" value="12000" placeholder="Example: 12000 mm or 12 m"></div>
+<div class="field full"><label>Length unit</label><select id="unit"><option value="mm">Millimetre (mm) — default</option><option value="m">Metre (m)</option></select></div>
+</div>
+<button class="primary" onclick="calcBBS()">Calculate BBS</button>
+<div id="bbsout" class="result" aria-live="polite">Enter bar details and calculate.</div>
+<p class="hint">Weight formula: d²/162 kg per metre (approx.). Cutting length must include approved hooks, bends, laps and allowances from the structural drawing.</p>
+</div>
+<div class="card"><h3>Quick unit check</h3><p class="hint">If you enter 12000 with unit mm, one bar = 12 m. For 10 bars, total length = 120 m.</p></div>
+</section>
+
+<section id="concrete" class="panel"><div class="card"><h2>Concrete Volume</h2>
+<div class="grid">
+<div class="field"><label>Length (m)</label><input id="cl" type="number" value="5" step="0.01"></div>
+<div class="field"><label>Width (m)</label><input id="cw" type="number" value="4" step="0.01"></div>
+<div class="field"><label>Depth / Height (m)</label><input id="ch" type="number" value="0.15" step="0.01"></div>
+</div><button class="primary" onclick="calcConcrete()">Calculate Volume</button><div id="cout" class="result">Enter dimensions.</div>
+</div></section>
+
+<section id="brick" class="panel"><div class="card"><h2>Brickwork Estimate</h2>
+<div class="grid">
+<div class="field"><label>Length (m)</label><input id="bl" type="number" value="5" step="0.01"></div>
+<div class="field"><label>Height (m)</label><input id="bh" type="number" value="3" step="0.01"></div>
+<div class="field"><label>Wall thickness (m)</label><input id="bt" type="number" value="0.23" step="0.01"></div>
+<div class="field"><label>Bricks per m³</label><input id="bpm" type="number" value="500"></div>
+</div><button class="primary" onclick="calcBrick()">Calculate Brickwork</button><div id="brout" class="result">Enter wall dimensions.</div>
+</div></section>
+
+<section id="plaster" class="panel"><div class="card"><h2>Plaster Area</h2>
+<div class="grid">
+<div class="field"><label>Length (m)</label><input id="pl" type="number" value="5" step="0.01"></div>
+<div class="field"><label>Height (m)</label><input id="ph" type="number" value="3" step="0.01"></div>
+<div class="field"><label>Number of sides</label><select id="ps"><option value="1">One side</option><option value="2">Both sides</option></select></div>
+<div class="field"><label>Thickness (mm)</label><input id="pth" type="number" value="12"></div>
+</div><button class="primary" onclick="calcPlaster()">Calculate Plaster</button><div id="plout" class="result">Enter dimensions.</div>
+</div></section>
+
+<section id="boq" class="panel"><div class="card"><h2>Simple BOQ Cost Calculator</h2>
+<div class="grid">
+<div class="field full"><label>Item description</label><input id="desc" value="RCC concrete work"></div>
+<div class="field"><label>Quantity</label><input id="bq" type="number" value="1" step="0.01"></div>
+<div class="field"><label>Unit rate (₹)</label><input id="rate" type="number" value="6500" step="0.01"></div>
+<div class="field"><label>Extra / overhead (%)</label><input id="extra" type="number" value="0" step="0.1"></div>
+<div class="field"><label>GST (%)</label><input id="gst" type="number" value="0" step="0.1"></div>
+</div><button class="primary" onclick="calcBOQ()">Calculate Amount</button><div id="boout" class="result">Enter quantity and rate.</div>
+</div></section>
+
+<section id="notes" class="panel"><div class="card"><h2>Site Notes</h2><div class="field"><label>Project / site notes (saved on this device)</label><input id="notetext" placeholder="Write site notes here"></div><button class="primary" onclick="saveNote()">Save Notes</button><div id="noteout" class="result">Notes stay in this app on this device.</div></div>
+<div class="card"><h3>Important</h3><p class="hint">This app provides preliminary quantity and cost calculations only. Verify dimensions, units, material specifications, applicable IS codes, structural drawings and site conditions with a qualified engineer before execution.</p></div>
+</section>
+</main>
+<footer>App &amp; Website Prepared by <strong>Yogendra Singh</strong><br> Civil Engineering Pro</footer>
+<script>
+const $=id=>document.getElementById(id);
+function n(id){const v=Number($(id).value);return Number.isFinite(v)?v:0}
+function fmt(v,d=2){return v.toLocaleString('en-IN',{maximumFractionDigits:d,minimumFractionDigits:d})}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active')}));
+function calcBBS(){
+ const dia=n('dia'),qty=n('qty'),raw=$('barlen').value.trim().toLowerCase(),unit=$('unit').value;
+ const value=parseFloat(raw.replace(/[^0-9.]/g,'')); const hasM=/m\s*$/.test(raw)&&!/mm\s*$/.test(raw);
+ const metres=hasM?value:(unit==='m'?value:value/1000);
+ if(!(dia>0&&qty>0&&metres>0)){ $('bbsout').textContent='Please enter valid diameter, quantity and length.';return;}
+ const total=metres*qty,kgpm=dia*dia/162,weight=total*kgpm;
+ $('bbsout').innerHTML=`<strong>One bar length:</strong> ${fmt(metres)} m (${fmt(metres*1000)} mm)<br><strong>Number of bars:</strong> ${fmt(qty,0)} Nos.<br><strong>Total length:</strong> ${fmt(total)} m (${fmt(total*1000)} mm)<br><strong>Unit weight:</strong> ${fmt(kgpm)} kg/m<br><strong>Total steel weight:</strong> ${fmt(weight)} kg`;
+}
+function calcConcrete(){const v=n('cl')*n('cw')*n('ch');$('cout').innerHTML=`<strong>Concrete volume:</strong> ${fmt(v)} m³<br><span class="hint">Wet volume only; mix design and material quantities are not included.</span>`}
+function calcBrick(){const v=n('bl')*n('bh')*n('bt'),b=v*n('bpm');$('brout').innerHTML=`<strong>Wall volume:</strong> ${fmt(v)} m³<br><strong>Approx. bricks:</strong> ${fmt(b,0)} Nos.<br><span class="hint">Openings and wastage are not deducted/included.</span>`}
+function calcPlaster(){const a=n('pl')*n('ph')*n('ps'),v=a*n('pth')/1000;$('plout').innerHTML=`<strong>Plaster area:</strong> ${fmt(a)} m²<br><strong>Wet mortar volume:</strong> ${fmt(v)} m³`}
+function calcBOQ(){const base=n('bq')*n('rate'),withExtra=base*(1+n('extra')/100),total=withExtra*(1+n('gst')/100);$('boout').innerHTML=`<strong>Item:</strong> ${$('desc').value}<br><strong>Base amount:</strong> ₹${fmt(base)}<br><strong>After extra:</strong> ₹${fmt(withExtra)}<br><strong>Grand total:</strong> ₹${fmt(total)}`}
+function saveNote(){localStorage.setItem('cep_notes',$('notetext').value);$('noteout').textContent='Notes saved on this device.'}
+$('notetext').value=localStorage.getItem('cep_notes')||'';
+calcBBS();
+</script>
+</body></html>
