@@ -1,0 +1,6 @@
+{
+  "appId": "com.civilengineeringpro.app",
+  "appName": "Civil Engineering Pro",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
